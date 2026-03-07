@@ -9,28 +9,29 @@ public class AdvancedMouseDragCamera : MonoBehaviour
     public float smoothTime = 0.1f;
 
     [Header("旋转设置")]
-    public float rotationSpeed = 3f;
-    public bool invertY = false;
+    public float rotationSpeed = 3f; //鼠标控制旋转的灵敏度
+    public bool invertY = false; //是否反转Y轴（上下方向），默认false
     public float maxVerticalAngle = 89f;
 
     [Header("鼠标控制")]
-    public bool hideCursorOnDrag = true;
-    public bool enableMouseWheelZoom = true;
+    public bool hideCursorOnDrag = true; //拖动时是否隐藏鼠标光标
+    public bool enableMouseWheelZoom = true; //是否启用鼠标滚轮缩放
     public float zoomSpeed = 5f;
     public float minZoom = 2f;
     public float maxZoom = 20f;
 
     [Header("碰撞检测")]
-    public bool enableCollision = true;
-    public float collisionRadius = 0.5f;
-    public LayerMask collisionLayer = ~0;
+    public bool enableCollision = true; //是否启用碰撞检测
+    public float collisionRadius = 0.5f; //碰撞检测的球体半径
+    public LayerMask collisionLayer = ~0; //指定哪些层会被检测碰撞，~0表示所有层
 
     private float rotationX = 0f;
     private float rotationY = 0f;
-    private bool isDragging = false;
+    //存储摄像机的X轴（上下）和Y轴（左右）旋转角度
+    private bool isDragging = false; //标记当前是否正在拖拽鼠标
     private Vector3 targetPosition;
     private Vector3 currentVelocity;
-    private float currentZoom = 10f;
+    private float currentZoom = 10f; //当前缩放距离
 
     void Start()
     {
@@ -38,7 +39,7 @@ public class AdvancedMouseDragCamera : MonoBehaviour
         rotationY = angles.y;
         rotationX = angles.x;
         targetPosition = transform.position;
-        currentZoom = Vector3.Distance(transform.position, targetPosition);
+        currentZoom = Vector3.Distance(transform.position, targetPosition); //计算并存储当前摄像机到目标点的距离（用于缩放）
     }
 
     void Update()
@@ -51,19 +52,19 @@ public class AdvancedMouseDragCamera : MonoBehaviour
         Vector3 finalTargetPosition = targetPosition;
         if (enableMouseWheelZoom)
         {
-            finalTargetPosition = targetPosition - transform.forward * currentZoom;
+            finalTargetPosition = targetPosition - transform.forward * currentZoom; //计算最终摄像机位置：目标点位置减去摄像机前方方向乘以缩放距离
         }
 
         // 碰撞检测
         if (enableCollision)
         {
-            RaycastHit hit;
+            RaycastHit hit; //创建射线碰撞信息变量
             Vector3 direction = finalTargetPosition - targetPosition;
             float distance = direction.magnitude;
 
-            if (Physics.SphereCast(targetPosition, collisionRadius, direction.normalized, out hit, distance, collisionLayer))
+            if (Physics.SphereCast(targetPosition, collisionRadius, direction.normalized, out hit, distance, collisionLayer)) //发射球形射线检测碰撞
             {
-                finalTargetPosition = targetPosition + direction.normalized * Mathf.Max(0, hit.distance - 0.1f);
+                finalTargetPosition = targetPosition + direction.normalized * Mathf.Max(0, hit.distance - 0.1f); //如果检测到碰撞，将摄像机位置调整到碰撞点前0.1单位处
             }
         }
 
@@ -80,6 +81,7 @@ public class AdvancedMouseDragCamera : MonoBehaviour
             {
                 Cursor.lockState = CursorLockMode.Locked;
                 Cursor.visible = false;
+                //锁定光标到窗口中心并隐藏
             }
         }
 
@@ -97,6 +99,7 @@ public class AdvancedMouseDragCamera : MonoBehaviour
         {
             float mouseX = Input.GetAxis("Mouse X") * rotationSpeed;
             float mouseY = Input.GetAxis("Mouse Y") * rotationSpeed;
+            //获取鼠标在X轴和Y轴的移动量，乘以旋转速度
 
             rotationY += mouseX;
 
@@ -104,10 +107,11 @@ public class AdvancedMouseDragCamera : MonoBehaviour
                 rotationX += mouseY;
             else
                 rotationX -= mouseY;
+            //根据反转设置，累加或累减垂直旋转角度
 
-            rotationX = Mathf.Clamp(rotationX, -maxVerticalAngle, maxVerticalAngle);
+            rotationX = Mathf.Clamp(rotationX, -maxVerticalAngle, maxVerticalAngle); //限制垂直旋转角度在设定范围内
 
-            transform.rotation = Quaternion.Euler(rotationX, rotationY, 0f);
+            transform.rotation = Quaternion.Euler(rotationX, rotationY, 0f); //将欧拉角转换为四元数并应用到摄像机旋转
         }
     }
 
@@ -137,7 +141,7 @@ public class AdvancedMouseDragCamera : MonoBehaviour
 
             // 基于摄像机朝向的平面移动
             Vector3 planeDirection = new Vector3(horizontal, 0, vertical).normalized;
-            planeDirection = transform.TransformDirection(planeDirection);
+            planeDirection = transform.TransformDirection(planeDirection); //将方向从局部坐标系转换到世界坐标系
             planeDirection.y = 0;
             planeDirection.Normalize();
 
@@ -169,12 +173,12 @@ public class AdvancedMouseDragCamera : MonoBehaviour
     }
 
     // 在Scene视图中显示碰撞检测范围
-    void OnDrawGizmosSelected()
+    void OnDrawGizmosSelected() //Unity编辑器函数，当物体被选中时绘制Gizmos
     {
         if (enableCollision)
         {
-            Gizmos.color = Color.yellow;
-            Gizmos.DrawWireSphere(targetPosition, collisionRadius);
+            Gizmos.color = Color.yellow; //设置Gizmos颜色为黄色
+            Gizmos.DrawWireSphere(targetPosition, collisionRadius); //在目标位置绘制一个线框球体，半径等于碰撞检测半径
         }
     }
 }
