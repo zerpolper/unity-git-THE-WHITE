@@ -9,29 +9,28 @@ public class AdvancedMouseDragCamera : MonoBehaviour
     public float smoothTime = 0.1f;
 
     [Header("旋转设置")]
-    public float rotationSpeed = 3f; //鼠标控制旋转的灵敏度
-    public bool invertY = false; //是否反转Y轴（上下方向），默认false
+    public float rotationSpeed = 3f;
+    public bool invertY = false;
     public float maxVerticalAngle = 89f;
 
     [Header("鼠标控制")]
-    public bool hideCursorOnDrag = true; //拖动时是否隐藏鼠标光标
-    public bool enableMouseWheelZoom = true; //是否启用鼠标滚轮缩放
+    public bool hideCursorOnDrag = true;
+    public bool enableMouseWheelZoom = true;
     public float zoomSpeed = 5f;
     public float minZoom = 2f;
     public float maxZoom = 20f;
 
     [Header("碰撞检测")]
-    public bool enableCollision = true; //是否启用碰撞检测
-    public float collisionRadius = 0.5f; //碰撞检测的球体半径
-    public LayerMask collisionLayer = ~0; //指定哪些层会被检测碰撞，~0表示所有层
+    public bool enableCollision = true;
+    public float collisionRadius = 0.5f;
+    public LayerMask collisionLayer = ~0;
 
     private float rotationX = 0f;
     private float rotationY = 0f;
-    //存储摄像机的X轴（上下）和Y轴（左右）旋转角度
-    private bool isDragging = false; //标记当前是否正在拖拽鼠标
+    private bool isDragging = false;
     private Vector3 targetPosition;
     private Vector3 currentVelocity;
-    private float currentZoom = 10f; //当前缩放距离
+    private float currentZoom = 10f;
 
     void Start()
     {
