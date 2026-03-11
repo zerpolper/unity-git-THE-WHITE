@@ -6,28 +6,28 @@ public class AdvancedMouseDragCamera : MonoBehaviour
     public float moveSpeed = 10f;
     public float fastMoveSpeed = 20f;
     public float verticalMoveSpeed = 8f;   // 上下移动速度
-    public float smoothTime = 0.1f;
+    public float smoothTime = 0.05f;
 
     [Header("旋转设置")]
     public float rotationSpeed = 3f;
-    public bool invertY = false;
+    public bool invertY = false; //是否反转Y轴（上下方向），默认false
     public float maxVerticalAngle = 89f;
 
     [Header("鼠标控制")]
-    public bool hideCursorOnDrag = true;
-    public bool enableMouseWheelZoom = true;
-    public float zoomSpeed = 5f;
+    public bool hideCursorOnDrag = true; //拖动时是否隐藏鼠标光标
+    public bool enableMouseWheelZoom = true; //是否启用鼠标滚轮缩放
+    public float zoomSpeed = 5f; //滚轮缩放速度
     public float minZoom = 2f;
     public float maxZoom = 20f;
 
     [Header("碰撞检测")]
-    public bool enableCollision = true;
-    public float collisionRadius = 0.5f;
-    public LayerMask collisionLayer = ~0;
+    public bool enableCollision = true; //是否启用碰撞检测
+    public float collisionRadius = 0.5f; //碰撞检测的球体半径
+    public LayerMask collisionLayer; //指定哪些层会被检测碰撞，~0表示所有层
 
     private float rotationX = 0f;
     private float rotationY = 0f;
-    private bool isDragging = false;
+    private bool isDragging = false; //标记当前是否正在拖拽鼠标
     private Vector3 targetPosition;
     private Vector3 currentVelocity;
     private float currentZoom = 10f;
@@ -59,12 +59,25 @@ public class AdvancedMouseDragCamera : MonoBehaviour
         {
             RaycastHit hit; //创建射线碰撞信息变量
             Vector3 direction = finalTargetPosition - targetPosition;
-            float distance = direction.magnitude;
-
-            if (Physics.SphereCast(targetPosition, collisionRadius, direction.normalized, out hit, distance, collisionLayer)) //发射球形射线检测碰撞
+            float distance = direction.magnitude; //计算移动距离 
+            float distant = 1.0f;
+            if (direction != Vector3.zero)
             {
-                finalTargetPosition = targetPosition + direction.normalized * Mathf.Max(0, hit.distance - 0.1f); //如果检测到碰撞，将摄像机位置调整到碰撞点前0.1单位处
+                if (Physics.SphereCast(targetPosition, collisionRadius, direction.normalized, out hit, distance, collisionLayer)) //发射球形射线检测碰撞
+                {
+                    Debug.Log("检测到wall");
+                    finalTargetPosition = targetPosition + direction.normalized * Mathf.Max(0, hit.distance - 0.1f); //如果检测到碰撞，将摄像机位置调整到碰撞点前0.1单位处
+                }
             }
+            else
+            {
+                if (Physics.SphereCast(targetPosition, collisionRadius, transform.forward, out hit, distant, collisionLayer)) //发射球形射线检测碰撞
+                {
+                    Debug.Log("检测到wall");
+                    finalTargetPosition = targetPosition + transform.forward * Mathf.Max(0, hit.distance - 0.1f); //如果检测到碰撞，将摄像机位置调整到碰撞点前0.1单位处
+                }
+            }
+
         }
 
         // 平滑移动
@@ -78,9 +91,8 @@ public class AdvancedMouseDragCamera : MonoBehaviour
             isDragging = true;
             if (hideCursorOnDrag)
             {
-                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.lockState = CursorLockMode.Locked; //指针锁定在视野中心并隐藏
                 Cursor.visible = false;
-                //锁定光标到窗口中心并隐藏
             }
         }
 
@@ -94,7 +106,7 @@ public class AdvancedMouseDragCamera : MonoBehaviour
             }
         }
 
-        if (isDragging)
+        if (isDragging) //拖拽时触发
         {
             float mouseX = Input.GetAxis("Mouse X") * rotationSpeed;
             float mouseY = Input.GetAxis("Mouse Y") * rotationSpeed;
@@ -122,11 +134,11 @@ public class AdvancedMouseDragCamera : MonoBehaviour
 
         // 垂直移动 (Q/E 或 空格/Ctrl)
         float upDown = 0f;
-        if (Input.GetKey(KeyCode.Q) || Input.GetKey(KeyCode.Space))
+        if (Input.GetKey(KeyCode.Space))
         {
             upDown = 1f;  // 向上
         }
-        if (Input.GetKey(KeyCode.E) || Input.GetKey(KeyCode.LeftControl))
+        if (Input.GetKey(KeyCode.LeftControl))
         {
             upDown = -1f; // 向下
         }
@@ -139,7 +151,7 @@ public class AdvancedMouseDragCamera : MonoBehaviour
             float currentSpeed = Input.GetKey(KeyCode.LeftShift) ? fastMoveSpeed : moveSpeed;
 
             // 基于摄像机朝向的平面移动
-            Vector3 planeDirection = new Vector3(horizontal, 0, vertical).normalized;
+            Vector3 planeDirection = new Vector3(horizontal, 0, vertical).normalized; //创建平面移动方向向量（忽略Y轴），并归一化（使移动向量长度相等）
             planeDirection = transform.TransformDirection(planeDirection); //将方向从局部坐标系转换到世界坐标系
             planeDirection.y = 0;
             planeDirection.Normalize();
