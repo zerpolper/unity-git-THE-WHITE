@@ -5,7 +5,7 @@ using System.Collections.Generic;
 /// 3D放置类游戏摄像机控制器
 /// 功能：绕视角中心旋转、家具跟随旋转、方向平面移动、视野缩放、墙体透明效果
 /// </summary>
-public class PlacementCameraController : MonoBehaviour
+public class CameraControl : MonoBehaviour
 {
     [Header("基础移动设置")]
     [SerializeField] private float moveSpeed = 10f;           // WASD移动速度
