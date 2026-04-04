@@ -279,6 +279,7 @@ MonoBehaviour:
   hasChildCount: 0
   isSelectMove: 0
   isSelectManyMove: 0
+  selectMoveCameraLock: 0
   hasParentObj: 0
   centerPosition: {x: 0, y: 0, z: 0}
 --- !u!1 &804692769
