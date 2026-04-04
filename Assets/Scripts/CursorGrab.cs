@@ -52,6 +52,7 @@ public class CursorGrab : MonoBehaviour
         if (Input.GetMouseButtonUp(0))
         {
             _mouseClick.isSelectMove = false;
+            _mouseClick.selectMoveCameraLock = false;
             _mouseClick.isSelectManyMove = false;
             _pickUpObj = null;
             _pickUpManyObj = null;

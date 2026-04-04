@@ -15,6 +15,7 @@ public class MouseClick : MonoBehaviour
     public bool hasChildCount = false; //是否有子物体
     public bool isSelectMove = false; //是否进行选择移动（单选）
     public bool isSelectManyMove = false; //是否进行选择移动（多选）
+    public bool selectMoveCameraLock = false; //选择物体移动镜头锁定
     public bool hasParentObj = false; //是否已经创建临时物体
 
     private GameObject ScenesObject; //场景父物体
@@ -54,12 +55,14 @@ public class MouseClick : MonoBehaviour
             {
                 Debug.Log("再次选中");
                 isSelectMove = true;
+                selectMoveCameraLock = true;
                 Debug.Log(isSelectMove);
             }
             if (hasChildCount && selectedObjects.Contains(clickedObject) && Input.GetKey(KeyCode.F))
             {
                 Debug.Log("再次选中(多选)");
                 isSelectManyMove = true;
+                selectMoveCameraLock = true;
             }
             else
             {

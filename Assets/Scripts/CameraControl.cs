@@ -82,12 +82,10 @@ public class CameraControl : MonoBehaviour
 
     void Update()
     {
-        if (!_mouseClick.isSelectMove)
+        if (!_mouseClick.selectMoveCameraLock)
         {
-            
             HandleMouseRotation();
         }
-        HandleMouseRotation();
         HandleKeyboardMovement();
         HandleZoom();
         //HandleWallTransparency();
