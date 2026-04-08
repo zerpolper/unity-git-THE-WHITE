@@ -70,7 +70,7 @@ public class CursorGrab : MonoBehaviour
         {
             if (Physics.Raycast(ray, out RaycastHit groundHit, 100, _groundLayer))
             {
-                _pickUpManyObj.SetTargetParentPos(groundHit.point + Vector3.up);
+                _pickUpManyObj.SetTargetParentPos(groundHit.point + Vector3.up * 0.5f);
             }
         }
     }

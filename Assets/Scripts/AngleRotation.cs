@@ -2,6 +2,10 @@ using UnityEngine;
 
 public class AngleRotation : MonoBehaviour
 {
+    //private UIArcMover _arcMover;
+
+    //public GameObject arcRotate;
+
     [Header("旋转控制")]
     [Tooltip("正值顺时针旋转，负值逆时针旋转")]
     [Range(-180, 180)]
@@ -16,42 +20,22 @@ public class AngleRotation : MonoBehaviour
 
     void Start()
     {
+        //_arcMover = arcRotate.GetComponent<UIArcMover>();//获取旋转UI的代码
         previousAngle = targetAngle;
     }
 
     void Update()
     {
-        // 检测角度是否改变
-        if (targetAngle != previousAngle)
-        {
-            // 计算需要旋转的角度差
-            float angleDifference = targetAngle - previousAngle;
 
-            // 根据速度旋转
-            float step = rotationSpeed * Time.deltaTime;
-
-            if (Mathf.Abs(angleDifference) <= step)
-            {
-                // 直接设置到目标角度
-                currentAngle += angleDifference;
-                ApplyRotation(currentAngle);
-                previousAngle = targetAngle;
-            }
-            else
-            {
-                // 逐步旋转
-                float direction = Mathf.Sign(angleDifference);
-                currentAngle += step * direction;
-                ApplyRotation(currentAngle);
-                previousAngle = currentAngle;
-            }
-        }
+        currentAngle = targetAngle;
+        ApplyRotation(currentAngle);
+        previousAngle = targetAngle;
     }
 
     void ApplyRotation(float angle)
     {
-        // 应用旋转
-        Quaternion targetRotation = Quaternion.AngleAxis(angle, rotationAxis);
+        //应用旋转
+       Quaternion targetRotation = Quaternion.AngleAxis(angle, rotationAxis);
         transform.rotation = targetRotation;
     }
 }

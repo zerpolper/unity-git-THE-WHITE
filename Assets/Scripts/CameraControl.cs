@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine.UI;
 
 /// <summary>
 /// 3D放置类游戏摄像机控制器
@@ -8,6 +9,9 @@ using System.Collections.Generic;
 public class CameraControl : MonoBehaviour
 {
     private MouseClick _mouseClick;
+    private UIArcMover _arcMover;
+
+    public GameObject arcRotate;
 
     [Header("基础移动设置")]
     [SerializeField] private float moveSpeed = 10f;           // WASD移动速度
@@ -57,6 +61,8 @@ public class CameraControl : MonoBehaviour
     {
         GameObject mouseControl = GameObject.Find("MouseControl");
         _mouseClick = mouseControl.GetComponent<MouseClick>();
+
+        _arcMover = arcRotate.GetComponent<UIArcMover>();//获取旋转UI的代码
         // 初始化摄像机
         if (mainCamera == null)
             mainCamera = GetComponent<Camera>();
@@ -82,7 +88,7 @@ public class CameraControl : MonoBehaviour
 
     void Update()
     {
-        if (!_mouseClick.selectMoveCameraLock)
+        if (!_mouseClick.selectMoveCameraLock && !_arcMover.isOnDrag)
         {
             HandleMouseRotation();
         }
@@ -92,13 +98,20 @@ public class CameraControl : MonoBehaviour
         UpdateCameraPosition();
     }
 
+    // 检测鼠标是否点击UI
+    private bool IsPointerOverUI()
+    {
+        return UnityEngine.EventSystems.EventSystem.current != null &&
+               UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()
+               && Input.GetMouseButton(0);
+    }
 
     /// <summary>
     /// 处理鼠标旋转
     /// </summary>
     private void HandleMouseRotation()
     {
-        if (Input.GetMouseButton(0))
+        if (Input.GetMouseButton(0) && !IsPointerOverUI())
         {
             float mouseX = Input.GetAxis("Mouse X") * rotateSpeed;
             float mouseY = Input.GetAxis("Mouse Y") * rotateSpeed;
