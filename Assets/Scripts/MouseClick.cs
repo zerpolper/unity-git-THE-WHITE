@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Net;
@@ -10,6 +11,8 @@ public class MouseClick : MonoBehaviour
 
     private HashSet<GameObject> selectedObjects = new HashSet<GameObject>();
 
+    SelectableObject hitImage;
+
     private bool isSelectSingle = false; //是否执行过一次单选
     private bool isLeftShift = false; //是否按住过LeftShift
     public bool hasChildCount = false; //是否有子物体
@@ -17,10 +20,12 @@ public class MouseClick : MonoBehaviour
     public bool isSelectManyMove = false; //是否进行选择移动（多选）
     public bool selectMoveCameraLock = false; //选择物体移动镜头锁定
     public bool hasParentObj = false; //是否已经创建临时物体
+    [SerializeField] private bool hasHitImage = false; //是否禁用图片UI
 
     private GameObject ScenesObject; //场景父物体
     private GameObject tempParent; //临时物体
     private GameObject removeChoiceObject; //寄存多选移除的物体
+    public GameObject cameraTargetObjrct;
 
     public Vector3 centerPosition;
     private void Start()
@@ -30,6 +35,7 @@ public class MouseClick : MonoBehaviour
     }
     private void Update()
     {
+
         //hastempParent = GameObject.Find("TempParent");
         if (Input.GetMouseButtonDown(0))
         {
@@ -39,6 +45,17 @@ public class MouseClick : MonoBehaviour
         {
             ClearSelection();
             DestroyTempParent(tempParent);
+
+            if (hasHitImage)
+            {
+                if (SelectableObject.currentActiveImage != null)
+                {
+                    SelectableObject.currentActiveImage.EndImage();
+                }
+            }
+            hasHitImage = false;
+            //MouseInputSelectImage(isSeeImage);
+
         }
     }
 
@@ -50,13 +67,24 @@ public class MouseClick : MonoBehaviour
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
         if (Physics.Raycast(ray, out RaycastHit hit))
         {
+            hitImage = hit.collider.GetComponent<SelectableObject>();
+            hasHitImage = true;
+
             GameObject clickedObject = hit.collider.gameObject;
             if (selectedObjects.Contains(clickedObject) && !isLeftShift && isSelectSingle)
             {
                 Debug.Log("再次选中");
+
+                //if (hasHitImage)
+                //{
+                //    hitImage.EndImage();
+                //    hasHitImage = false;
+                //}
+
                 isSelectMove = true;
                 selectMoveCameraLock = true;
-                Debug.Log(isSelectMove);
+                //Debug.Log(isSelectMove);
+                
             }
             if (hasChildCount && selectedObjects.Contains(clickedObject) && Input.GetKey(KeyCode.F))
             {
@@ -88,6 +116,13 @@ public class MouseClick : MonoBehaviour
                             isSelectSingle = false;
                         }
                         SelectSingle(hitObject, clickedObject);
+
+
+                        if (hasHitImage)
+                        {
+                            hitImage.StartImage();
+                            Debug.Log("执行这个");
+                        }
                     }
 
                 }
@@ -197,9 +232,13 @@ public class MouseClick : MonoBehaviour
     private void SelectSingle(SelectableObject hitObject, GameObject obj)
     {
         ClearSelection();
+        cameraTargetObjrct = obj;
+
         AddToSelection(obj);
         HighLinelightObject(hitObject, obj);
         isSelectSingle = true;
+
+        //isSeeImage = true;
     }
 
     /// <summary>
@@ -267,5 +306,15 @@ public class MouseClick : MonoBehaviour
     public void HighLinelightObject(SelectableObject hitObject, GameObject Object)
     {
         hitObject.ChangeSelectionState();
+    }
+
+    public void NotSeeImage(SelectableObject hitObject)
+    {
+        hitObject.EndImage();
+    }
+
+    public void SeeImage(SelectableObject hitObject)
+    {
+        hitObject.StartImage();
     }
 }

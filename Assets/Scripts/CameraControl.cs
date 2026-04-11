@@ -63,6 +63,7 @@ public class CameraControl : MonoBehaviour
         _mouseClick = mouseControl.GetComponent<MouseClick>();
 
         _arcMover = arcRotate.GetComponent<UIArcMover>();//获取旋转UI的代码
+        //TargetObject();
         // 初始化摄像机
         if (mainCamera == null)
             mainCamera = GetComponent<Camera>();
@@ -88,6 +89,8 @@ public class CameraControl : MonoBehaviour
 
     void Update()
     {
+        //arcRotate = _mouseClick.cameraTargetObjrct;
+        //TargetObject();
         if (!_mouseClick.selectMoveCameraLock && !_arcMover.isOnDrag)
         {
             HandleMouseRotation();
@@ -98,6 +101,10 @@ public class CameraControl : MonoBehaviour
         UpdateCameraPosition();
     }
 
+    private void TargetObject()
+    {
+        _arcMover = arcRotate.GetComponent<UIArcMover>();//获取旋转UI的代码
+    }
     // 检测鼠标是否点击UI
     private bool IsPointerOverUI()
     {

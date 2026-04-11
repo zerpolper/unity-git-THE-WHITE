@@ -12,6 +12,9 @@ public class UIArcMover : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDr
     [SerializeField] private float rotationSpeed = 1f;
     [SerializeField] private bool invertRotation = false; //可控反向
 
+    [SerializeField]
+    private AngleRotation _angleRotation;
+
     [Tooltip("约束旋转的轴，通常是Y轴（垂直轴）")]
     public Vector3 constraintAxis = Vector3.up;
     //private Quaternion initialRotation;
@@ -51,6 +54,11 @@ public class UIArcMover : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDr
                 enabled = false;
             }
         }
+
+        if (_angleRotation == null)
+        {
+            _angleRotation = GetComponent<AngleRotation>();
+        }
         //initialRotation = transform.rotation;
     }
 
@@ -85,8 +93,6 @@ public class UIArcMover : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDr
 
     public void OnDrag(PointerEventData eventData)
     {
-         
-
         Vector2 currentMousePos = GetLocalMousePosition(eventData);
         Vector2 imageCenter = imageRect.anchoredPosition;
 
@@ -97,9 +103,18 @@ public class UIArcMover : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDr
         // 计算角度差（处理360度环绕）
         float angleDelta = Mathf.DeltaAngle(lastAngle, currentAngle);
 
+
+        // 限制单次最大旋转角度（防止高速旋转）
+        float maxDelta = 15f; // 可根据需要调整
+        angleDelta = Mathf.Clamp(angleDelta, -maxDelta, maxDelta);
+
+
         // 应用旋转
         float rotationAmount = angleDelta * rotationSpeed * (invertRotation ? -1 : 1);
         imageRect.localEulerAngles += new Vector3(0, 0, rotationAmount);
+        Debug.Log("角度差："+ angleDelta);
+        _angleRotation?.getAngle(angleDelta);
+        //_angleRotation.getAngle(angleDelta);
 
         // 更新记录的角度
         lastAngle = currentAngle;
