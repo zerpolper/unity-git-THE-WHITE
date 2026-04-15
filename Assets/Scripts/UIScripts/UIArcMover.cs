@@ -4,6 +4,8 @@ using UnityEngine.UI;
 
 public class UIArcMover : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHandler
 {
+    private MouseClick _mouseClick;
+
     [Header("UI组件")]
     [SerializeField] private Image targetImage;
     [SerializeField] private RectTransform canvasRect;
@@ -31,6 +33,10 @@ public class UIArcMover : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDr
     public bool isOnDrag = false; //禁止相机运动
     void Start()
     {
+        _mouseClick = FindObjectOfType<MouseClick>();
+        _mouseClick.UIGetAngle.AddListener(GetAngle);
+        _mouseClick.UIDestroyAngle.AddListener(DestroyAngle);
+
         if (targetImage == null)
             targetImage = GetComponent<Image>();
 
@@ -55,13 +61,21 @@ public class UIArcMover : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDr
             }
         }
 
-        if (_angleRotation == null)
-        {
-            _angleRotation = GetComponent<AngleRotation>();
-        }
+        
         //initialRotation = transform.rotation;
     }
+    private void GetAngle(GameObject obj)
+    {
+        if (_angleRotation == null)
+        {
+            _angleRotation = obj.GetComponent<AngleRotation>();
+        }
+    }
 
+    private void DestroyAngle()
+    {
+        _angleRotation = null;
+    }
     void Update()
     {
         if (!isOnDrag)
@@ -112,7 +126,7 @@ public class UIArcMover : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDr
         // 应用旋转
         float rotationAmount = angleDelta * rotationSpeed * (invertRotation ? -1 : 1);
         imageRect.localEulerAngles += new Vector3(0, 0, rotationAmount);
-        Debug.Log("角度差："+ angleDelta);
+        //Debug.Log("角度差："+ angleDelta);
         _angleRotation?.getAngle(angleDelta);
         //_angleRotation.getAngle(angleDelta);
 

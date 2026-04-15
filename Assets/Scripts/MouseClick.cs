@@ -1,13 +1,18 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Net;
 using Unity.VisualScripting;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
 
 public class MouseClick : MonoBehaviour
 {
     private TempObjectMove _tempObjectMove;
+    private AngleRotation _angleRotation;
 
     private HashSet<GameObject> selectedObjects = new HashSet<GameObject>();
 
@@ -25,13 +30,40 @@ public class MouseClick : MonoBehaviour
     private GameObject ScenesObject; //场景父物体
     private GameObject tempParent; //临时物体
     private GameObject removeChoiceObject; //寄存多选移除的物体
-    public GameObject cameraTargetObjrct;
+    public GameObject cameraTargetObjrct; //摄像头注视物体
+    //public GameObject targetClickObject; //获取点击物体
 
     public Vector3 centerPosition;
+
+    public string componentName = "CanvasParentChanger";
+
+    public Transform targetParent;    // 目标父物体
+    private Transform originalParent;    // 保存 Canvas 原本的父级，用于恢复
+
+    public Canvas targetCanvas;   // 要操作的 Canvas
+
+    private RenderMode originalRenderMode;    // 保存 Canvas 原本的渲染模式
+
+    private int originalSortingOrder;    // 保存 Canvas 原本的 Sorting Order
+
+    public UnityEvent<GameObject> UIGetAngle;
+    public UnityEvent UIDestroyAngle;
     private void Start()
     {
+
         ScenesObject = GameObject.Find("ScenesObject");
         tempParent = CreateTempParent();
+
+
+        GameObject objectUI = GameObject.Find("objectUI");
+        if (objectUI == null)
+        {
+            //Debug.LogError("场景中没有找到名为 objectUI 的物体！");
+            return;
+        }
+
+        originalParent = objectUI.transform;
+        targetCanvas = originalParent.GetComponentInChildren<Canvas>();
     }
     private void Update()
     {
@@ -54,8 +86,6 @@ public class MouseClick : MonoBehaviour
                 }
             }
             hasHitImage = false;
-            //MouseInputSelectImage(isSeeImage);
-
         }
     }
 
@@ -71,19 +101,13 @@ public class MouseClick : MonoBehaviour
             hasHitImage = true;
 
             GameObject clickedObject = hit.collider.gameObject;
+
             if (selectedObjects.Contains(clickedObject) && !isLeftShift && isSelectSingle)
             {
                 Debug.Log("再次选中");
 
-                //if (hasHitImage)
-                //{
-                //    hitImage.EndImage();
-                //    hasHitImage = false;
-                //}
-
                 isSelectMove = true;
                 selectMoveCameraLock = true;
-                //Debug.Log(isSelectMove);
                 
             }
             if (hasChildCount && selectedObjects.Contains(clickedObject) && Input.GetKey(KeyCode.F))
@@ -100,8 +124,6 @@ public class MouseClick : MonoBehaviour
                 {
                     if (Input.GetKey(KeyCode.LeftShift))
                     {
-                        Debug.Log("按住SHIFT");
-
                         isLeftShift = true;
                         ToggleSelection(hitObject, clickedObject);
                     }
@@ -109,7 +131,6 @@ public class MouseClick : MonoBehaviour
                     {
                         DestroyTempParent(tempParent);
                         isLeftShift = false;
-                        //Debug.Log("松开SHIFT");
 
                         if (isSelectSingle)
                         {
@@ -117,20 +138,14 @@ public class MouseClick : MonoBehaviour
                         }
                         SelectSingle(hitObject, clickedObject);
 
-
                         if (hasHitImage)
                         {
                             hitImage.StartImage();
-                            Debug.Log("执行这个");
                         }
                     }
 
                 }
             }
-        }
-        foreach (GameObject gameObjects in selectedObjects)
-        {
-            Debug.Log(gameObjects);
         }
     }
 
@@ -178,6 +193,7 @@ public class MouseClick : MonoBehaviour
             if (GetComponent<TempObjectMove>() == null)
             {
                 _tempObjectMove = tempParent.AddComponent<TempObjectMove>();
+                _angleRotation = tempParent.AddComponent<AngleRotation>();
             }
         }
 
@@ -186,11 +202,27 @@ public class MouseClick : MonoBehaviour
             if (obj != null)
             {
                 obj.transform.SetParent(tempParent.transform, true);
+                ProhibitChlidComponent(obj);
             }
         }
         hasChildCount = true;
+        
+
+        UIDestroyAngle?.Invoke();
+        UIGetAngle?.Invoke(tempParent);
     }
 
+    private void ProhibitChlidComponent(GameObject obj)
+    {
+        AngleRotation childAngleRotation = obj.GetComponent<AngleRotation>();
+        childAngleRotation.enabled = false;
+    }
+
+    private void allowChlidComponent(GameObject obj)
+    {
+        AngleRotation childAngleRotation = obj.GetComponent<AngleRotation>();
+        childAngleRotation.enabled = true;
+    }
     //销毁临时父物体并恢复所有子物体
     private void DestroyTempParent(GameObject tempParent)
     {
@@ -208,6 +240,7 @@ public class MouseClick : MonoBehaviour
         {
             if (child != null)
             {
+               allowChlidComponent(child);
                 child.transform.SetParent(ScenesObject.transform);
             }
         }
@@ -232,15 +265,32 @@ public class MouseClick : MonoBehaviour
     private void SelectSingle(SelectableObject hitObject, GameObject obj)
     {
         ClearSelection();
+        AddUIRotate(obj);
+
         cameraTargetObjrct = obj;
 
         AddToSelection(obj);
         HighLinelightObject(hitObject, obj);
         isSelectSingle = true;
 
-        //isSeeImage = true;
+        UIGetAngle?.Invoke(obj);
     }
 
+    private void AddUIRotate(GameObject obj)
+    {
+        if (hasParentObj)
+        {
+            DetachCanvasFromTarget();
+            targetParent = tempParent.transform;
+            AttachCanvasToTarget();
+        }
+        else
+        {
+            targetParent = obj.transform;
+            AttachCanvasToTarget();
+        }
+        
+    }
     /// <summary>
     /// 连选：如果已选中则取消，否则添加
     /// </summary>
@@ -249,9 +299,15 @@ public class MouseClick : MonoBehaviour
     {
         if (selectedObjects.Contains(obj))
         {
+            DestroyTempParent(tempParent);
+            
+            DetachCanvasFromTarget();
+
             removeChoiceObject = obj;
-            RemoveChild();
+            //RemoveChild();
             RemoveFromSelection(hitObject, obj);
+            CreateTempParent();
+            AddUIRotate(obj);
         }
         else
         {
@@ -259,6 +315,7 @@ public class MouseClick : MonoBehaviour
             AddToSelection(obj);
             HighLinelightObject(hitObject, obj);
             CreateTempParent();
+            AddUIRotate(obj);
         }
     }
 
@@ -287,6 +344,8 @@ public class MouseClick : MonoBehaviour
     /// </summary>
     private void ClearSelection()
     {
+        DetachCanvasFromTarget();
+
         SelectableObject[] selectableObjects = FindObjectsByType<SelectableObject>(
             FindObjectsInactive.Exclude,
             FindObjectsSortMode.None
@@ -296,8 +355,14 @@ public class MouseClick : MonoBehaviour
         {
             obj.ChangeSelectionStateCancel();
         }
+
+        //foreach (GameObject obj in selectedObjects)
+        //{
+        //    RemoveComponent(obj);
+        //}
         selectedObjects.Clear();
         Debug.Log("清空所有选择");
+        UIDestroyAngle?.Invoke();
     }
 
     /// <summary>
@@ -308,13 +373,83 @@ public class MouseClick : MonoBehaviour
         hitObject.ChangeSelectionState();
     }
 
-    public void NotSeeImage(SelectableObject hitObject)
+    //private void ChangeComponent(GameObject obj)
+    //{
+    //    System.Type scriptType = System.Type.GetType(componentName);
+    //    if (scriptType != null && obj.GetComponent(scriptType) == null)
+    //    {
+    //        obj.AddComponent(scriptType);
+    //        //var temp = obj.GetComponent(scriptType);
+
+    //        //_parentChanger.enabled = true;
+    //        Debug.Log($"已为 {obj.name} 添加组件 {componentName}");
+    //    }
+    //    else
+    //    {
+    //        Debug.LogWarning("组件类型无效或已存在！");
+    //    }
+    //}
+
+    //private  void RemoveComponent(GameObject obj)
+    //{
+    //    System.Type scriptType = System.Type.GetType(componentName);
+    //    if (obj.GetComponent(scriptType) != null)
+    //    {
+    //        //_parentChanger.enabled = false;
+    //        Destroy(obj.GetComponent(scriptType));
+    //    }
+    //}
+    /// <summary>
+    /// 将 Canvas 设置为指定物体的子物体
+    /// </summary>
+    public void AttachCanvasToTarget()
     {
-        hitObject.EndImage();
+        if (targetCanvas == null || targetParent == null)
+        {
+            Debug.LogWarning("Canvas 或 目标父物体未设置！");
+            return;
+        }
+
+        // 保存原始状态
+        originalParent = targetCanvas.transform.parent;
+        originalRenderMode = targetCanvas.renderMode;
+        originalSortingOrder = targetCanvas.sortingOrder;
+
+        // 设置为子物体
+        targetCanvas.transform.SetParent(targetParent);
+
+        // 重置本地坐标和旋转，避免出现偏移
+        targetCanvas.transform.localPosition = Vector3.zero;
+        targetCanvas.transform.localRotation = Quaternion.identity;
+        targetCanvas.transform.localRotation = Quaternion.Euler(90, 0, 0);
+        targetCanvas.transform.localScale = Vector3.one;
+
+        // 关键：如果 Canvas 是 Screen Space - Overlay，需要改为 World Space
+        // 因为 Screen Space 模式的 Canvas 不能作为 3D 物体的子物体正常工作
+        if (targetCanvas.renderMode == RenderMode.ScreenSpaceOverlay ||
+            targetCanvas.renderMode == RenderMode.ScreenSpaceCamera)
+        {
+            targetCanvas.renderMode = RenderMode.WorldSpace;
+        }
     }
 
-    public void SeeImage(SelectableObject hitObject)
+    /// <summary>
+    /// 将 Canvas 从子物体中移出，恢复到根层级
+    /// </summary>
+    public void DetachCanvasFromTarget()
     {
-        hitObject.StartImage();
+        if (targetCanvas == null)
+        {
+            Debug.LogWarning("Canvas 未设置！");
+            return;
+        }
+
+        // 移出子物体，设置父级为originalParent
+        targetCanvas.transform.SetParent(originalParent);
+     
+        // 恢复原始的渲染模式
+        targetCanvas.renderMode = originalRenderMode;
+        targetCanvas.sortingOrder = originalSortingOrder;
+
     }
 }

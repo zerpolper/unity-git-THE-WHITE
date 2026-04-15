@@ -101,10 +101,10 @@ public class CameraControl : MonoBehaviour
         UpdateCameraPosition();
     }
 
-    private void TargetObject()
-    {
-        _arcMover = arcRotate.GetComponent<UIArcMover>();//获取旋转UI的代码
-    }
+    //private void TargetObject()
+    //{
+    //    _arcMover = arcRotate.GetComponent<UIArcMover>();//获取旋转UI的代码
+    //}
     // 检测鼠标是否点击UI
     private bool IsPointerOverUI()
     {
@@ -191,7 +191,7 @@ public class CameraControl : MonoBehaviour
             // 限制在最小和最大范围内
             targetFOV = Mathf.Clamp(targetFOV, minFOV, maxFOV);
 
-            Debug.Log($"滚轮输入: {scroll}, 目标视野: {targetFOV}");
+            //Debug.Log($"滚轮输入: {scroll}, 目标视野: {targetFOV}");
         }
 
         // 平滑调整视野

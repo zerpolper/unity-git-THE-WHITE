@@ -21,23 +21,10 @@ public class SelectableObject : MonoBehaviour
     private void Awake()
     {
         _outline = GetComponent<SimpleOutline>();
-
-        rotateImage = GetComponentInChildren<Image>(true);
-        if (rotateImage != null)
-        {
-            Debug.Log("成功找到 RatateImage: " + rotateImage.name);
-            _mover = rotateImage.GetComponent<UIArcMover>();
-            //rotateImage.color = Color.red; // 测试：把它变红
-        }
-        else
-        {
-            Debug.LogError("未找到 Image 组件");
-        }
-        //_mover = rectTransform.GetComponent<UIArcMover>();
+        _mover = FindObjectOfType<UIArcMover>();
 
         _outline.enabled = false;
 
-        _mover.enabled = false;
         _targetPos = transform.position;
     }
 
@@ -61,7 +48,7 @@ public class SelectableObject : MonoBehaviour
     public void StartImage()
     {
         if (_mover == null) return;
-
+        //Debug.Log("图片");
         // 如果有其他物体正在显示图片，先关闭它
         if (currentActiveImage != null && currentActiveImage != this)
         {
@@ -75,12 +62,12 @@ public class SelectableObject : MonoBehaviour
     {
         if (_mover == null)
         {
-            Debug.LogError("hitImage is null!");
+            //Debug.LogError("hitImage is null!");
             return;
         }
             
         _mover.enabled = false;
-        Debug.Log("禁用图片"+_mover.enabled);
+        //Debug.Log("禁用图片"+_mover.enabled);
         // 如果当前关闭的是激活的物体，清空记录
         if (currentActiveImage == this)
         {
@@ -105,8 +92,6 @@ public class SelectableObject : MonoBehaviour
             }
             return;
         }
-        //Debug.Log(this.gameObject.name);
-        //Debug.Log("输出坐标：" + transform.position);
         else
         {
             if (transform.position != _targetPos)
