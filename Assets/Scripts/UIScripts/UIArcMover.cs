@@ -69,6 +69,7 @@ public class UIArcMover : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDr
         if (_angleRotation == null)
         {
             _angleRotation = obj.GetComponent<AngleRotation>();
+            Debug.Log("获取AngleRotation组件");
         }
     }
 

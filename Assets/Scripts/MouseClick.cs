@@ -17,9 +17,11 @@ public class MouseClick : MonoBehaviour
     private HashSet<GameObject> selectedObjects = new HashSet<GameObject>();
 
     SelectableObject hitImage;
+    [Header("一个物体移动许可：")]
+    [SerializeField] private bool isSelectSingle = false; //是否执行过一次单选
+    [SerializeField] private bool isLeftShift = false; //是否按住过LeftShift
 
-    private bool isSelectSingle = false; //是否执行过一次单选
-    private bool isLeftShift = false; //是否按住过LeftShift
+    [Header("其他：")]
     public bool hasChildCount = false; //是否有子物体
     public bool isSelectMove = false; //是否进行选择移动（单选）
     public bool isSelectManyMove = false; //是否进行选择移动（多选）
@@ -53,7 +55,6 @@ public class MouseClick : MonoBehaviour
 
         ScenesObject = GameObject.Find("ScenesObject");
         tempParent = CreateTempParent();
-
 
         GameObject objectUI = GameObject.Find("objectUI");
         if (objectUI == null)
@@ -101,7 +102,7 @@ public class MouseClick : MonoBehaviour
             hasHitImage = true;
 
             GameObject clickedObject = hit.collider.gameObject;
-
+            Debug.Log("点击的物体："+clickedObject.name);
             if (selectedObjects.Contains(clickedObject) && !isLeftShift && isSelectSingle)
             {
                 Debug.Log("再次选中");
@@ -125,11 +126,11 @@ public class MouseClick : MonoBehaviour
                     if (Input.GetKey(KeyCode.LeftShift))
                     {
                         isLeftShift = true;
+                        isSelectSingle = false;
                         ToggleSelection(hitObject, clickedObject);
                     }
                     else
                     {
-                        DestroyTempParent(tempParent);
                         isLeftShift = false;
 
                         if (isSelectSingle)
@@ -143,8 +144,15 @@ public class MouseClick : MonoBehaviour
                             hitImage.StartImage();
                         }
                     }
-
                 }
+            }
+        }
+        foreach (GameObject go in selectedObjects)
+        {
+            // 必须判空（Unity 必备）
+            if (go != null)
+            {
+                Debug.Log("数组元素" + go.name);
             }
         }
     }
@@ -212,12 +220,14 @@ public class MouseClick : MonoBehaviour
         UIGetAngle?.Invoke(tempParent);
     }
 
+    //禁用子物体的AngleRotation
     private void ProhibitChlidComponent(GameObject obj)
     {
         AngleRotation childAngleRotation = obj.GetComponent<AngleRotation>();
         childAngleRotation.enabled = false;
     }
 
+    //启用子物体的AngleRotation
     private void allowChlidComponent(GameObject obj)
     {
         AngleRotation childAngleRotation = obj.GetComponent<AngleRotation>();
@@ -226,6 +236,14 @@ public class MouseClick : MonoBehaviour
     //销毁临时父物体并恢复所有子物体
     private void DestroyTempParent(GameObject tempParent)
     {
+        if (tempParent == null)
+        {
+            hasParentObj = false;
+            hasChildCount = false;
+            return;
+        }
+
+        // 先检查 tempParent 是否还有效
         if (tempParent == null) return;
 
         //先获取所有子物体
@@ -246,8 +264,12 @@ public class MouseClick : MonoBehaviour
         }
         hasChildCount = false;
         hasParentObj = false;
+
         // 销毁临时父物体
-        Destroy(tempParent);
+        if (tempParent != null)
+        {
+            Destroy(tempParent);
+        }
     }
 
     //恢复单个子物体
@@ -264,20 +286,32 @@ public class MouseClick : MonoBehaviour
     /// </summary>
     private void SelectSingle(SelectableObject hitObject, GameObject obj)
     {
+        if (hasParentObj)
+        {
+            DetachCanvasFromTarget();
+            DestroyTempParent(tempParent);
+            tempParent = null;  //清空引用
+        }
         ClearSelection();
-        AddUIRotate(obj);
-
+        
         cameraTargetObjrct = obj;
 
         AddToSelection(obj);
         HighLinelightObject(hitObject, obj);
         isSelectSingle = true;
 
-        UIGetAngle?.Invoke(obj);
+        AddUIRotate(obj);
+        //UIGetAngle?.Invoke(obj);
     }
 
     private void AddUIRotate(GameObject obj)
     {
+        if (obj == null)
+        {
+
+            return;
+        }
+
         if (hasParentObj)
         {
             DetachCanvasFromTarget();
@@ -289,7 +323,10 @@ public class MouseClick : MonoBehaviour
             targetParent = obj.transform;
             AttachCanvasToTarget();
         }
-        
+
+        // 确保触发 UI 事件
+        UIDestroyAngle?.Invoke();
+        UIGetAngle?.Invoke(obj);
     }
     /// <summary>
     /// 连选：如果已选中则取消，否则添加
@@ -299,23 +336,82 @@ public class MouseClick : MonoBehaviour
     {
         if (selectedObjects.Contains(obj))
         {
-            DestroyTempParent(tempParent);
-            
-            DetachCanvasFromTarget();
-
-            removeChoiceObject = obj;
-            //RemoveChild();
+            // 取消选中
             RemoveFromSelection(hitObject, obj);
-            CreateTempParent();
-            AddUIRotate(obj);
+
+            // 移除后更新临时父物体
+            UpdateTempParent();
         }
         else
         {
-            DestroyTempParent(tempParent);
+            // 添加选中
             AddToSelection(obj);
             HighLinelightObject(hitObject, obj);
+
+            // 添加后更新临时父物体
+            UpdateTempParent();
+        }
+    }
+
+    /// <summary>
+    /// 根据当前选中的物体列表，更新临时父物体
+    /// </summary>
+    private void UpdateTempParent()
+    {
+        // 如果只剩一个物体，需要先销毁 TempParent 并释放子物体
+        //if (selectedObjects.Count == 1 && hasParentObj && tempParent != null)
+        if (selectedObjects.Count == 1)
+        {
+            // 先销毁 TempParent 并释放唯一的子物体
+            DetachCanvasFromTarget();
+            DestroyTempParent(tempParent);
+            tempParent = null;
+            hasParentObj = false;
+            hasChildCount = false;
+
+            // 单选时，UI 跟随单个物体
+            isSelectSingle = true;
+            isLeftShift = false;
+            foreach (GameObject go in selectedObjects)
+            {
+                AddUIRotate(go);
+                break;
+            }
+
+            return; // 提前返回，避免重复创建 TempParent
+        }
+
+        // 如果还有多个物体（>=2），需要重新创建 TempParent
+        if (selectedObjects.Count >= 2)
+        {
+            // 先销毁现有的临时父物体
+            if (hasParentObj && tempParent != null)
+            {
+                DetachCanvasFromTarget();
+                DestroyTempParent(tempParent);
+                tempParent = null;
+                hasParentObj = false;
+                hasChildCount = false;
+            }
+
+            // 重新创建临时父物体
             CreateTempParent();
-            AddUIRotate(obj);
+
+            // 多选时，UI 跟随临时父物体
+            AddUIRotate(tempParent);
+        }
+        else if (selectedObjects.Count == 0)
+        {
+            // 没有选中任何物体时，清空 UI
+            if (hasParentObj && tempParent != null)
+            {
+                DetachCanvasFromTarget();
+                DestroyTempParent(tempParent);
+                tempParent = null;
+                hasParentObj = false;
+                hasChildCount = false;
+            }
+            UIDestroyAngle?.Invoke();
         }
     }
 
@@ -356,10 +452,6 @@ public class MouseClick : MonoBehaviour
             obj.ChangeSelectionStateCancel();
         }
 
-        //foreach (GameObject obj in selectedObjects)
-        //{
-        //    RemoveComponent(obj);
-        //}
         selectedObjects.Clear();
         Debug.Log("清空所有选择");
         UIDestroyAngle?.Invoke();
@@ -419,13 +511,12 @@ public class MouseClick : MonoBehaviour
         targetCanvas.transform.SetParent(targetParent);
 
         // 重置本地坐标和旋转，避免出现偏移
-        targetCanvas.transform.localPosition = Vector3.zero;
+        targetCanvas.transform.localPosition = Vector3.zero;//位置
         targetCanvas.transform.localRotation = Quaternion.identity;
-        targetCanvas.transform.localRotation = Quaternion.Euler(90, 0, 0);
-        targetCanvas.transform.localScale = Vector3.one;
+        targetCanvas.transform.localRotation = Quaternion.Euler(90, 0, 0);//旋转
+        targetCanvas.transform.localScale = Vector3.one;//大小
 
-        // 关键：如果 Canvas 是 Screen Space - Overlay，需要改为 World Space
-        // 因为 Screen Space 模式的 Canvas 不能作为 3D 物体的子物体正常工作
+        //如果 Canvas 是 Screen Space - Overlay，需要改为 World Space
         if (targetCanvas.renderMode == RenderMode.ScreenSpaceOverlay ||
             targetCanvas.renderMode == RenderMode.ScreenSpaceCamera)
         {
