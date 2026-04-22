@@ -8,11 +8,13 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
+using static UnityEngine.GraphicsBuffer;
 
 public class MouseClick : MonoBehaviour
 {
     private TempObjectMove _tempObjectMove;
     private AngleRotation _angleRotation;
+    //private SelectableObject _selectableObject;
 
     private HashSet<GameObject> selectedObjects = new HashSet<GameObject>();
 
@@ -21,16 +23,20 @@ public class MouseClick : MonoBehaviour
     [SerializeField] private bool isSelectSingle = false; //是否执行过一次单选
     [SerializeField] private bool isLeftShift = false; //是否按住过LeftShift
 
+    [Header("移动镜头锁定:")]
+    public bool selectMoveCameraLock = false; //选择物体移动镜头锁定
+
     [Header("其他：")]
     public bool hasChildCount = false; //是否有子物体
     public bool isSelectMove = false; //是否进行选择移动（单选）
     public bool isSelectManyMove = false; //是否进行选择移动（多选）
-    public bool selectMoveCameraLock = false; //选择物体移动镜头锁定
+    
     public bool hasParentObj = false; //是否已经创建临时物体
     [SerializeField] private bool hasHitImage = false; //是否禁用图片UI
 
     private GameObject ScenesObject; //场景父物体
     private GameObject tempParent; //临时物体
+    private float tempScaleDistance = 0f; //临时物体缩放
     private GameObject removeChoiceObject; //寄存多选移除的物体
     public GameObject cameraTargetObjrct; //摄像头注视物体
     //public GameObject targetClickObject; //获取点击物体
@@ -198,10 +204,26 @@ public class MouseClick : MonoBehaviour
             centerPosition /= selectedObjects.Count;
             Debug.Log("中点坐标: " + centerPosition);
             tempParent.transform.position = centerPosition;
+
+            // 2. 计算所有子物体到中心的最大距离
+            foreach (GameObject obj in selectedObjects)
+            {
+                float distance = Vector3.Distance(obj.transform.position, centerPosition);
+                if (distance > tempScaleDistance)
+                {
+                    tempScaleDistance = distance;
+                }
+                //tempScaleDistance = Mathf.Max(tempScaleDistance, distance);
+            }
+            Debug.Log(tempScaleDistance);
+            tempParent.transform.localScale = Vector3.one * (tempScaleDistance * 0.5f); // 直径 = 半径 * 2
+
+
             if (GetComponent<TempObjectMove>() == null)
             {
                 _tempObjectMove = tempParent.AddComponent<TempObjectMove>();
                 _angleRotation = tempParent.AddComponent<AngleRotation>();
+                //_selectableObject = tempParent.AddComponent<SelectableObject>();
             }
         }
 
@@ -511,10 +533,21 @@ public class MouseClick : MonoBehaviour
         targetCanvas.transform.SetParent(targetParent);
 
         // 重置本地坐标和旋转，避免出现偏移
-        targetCanvas.transform.localPosition = Vector3.zero;//位置
+        targetCanvas.transform.localPosition = Vector3.zero + Vector3.up * 0.5f;//位置
         targetCanvas.transform.localRotation = Quaternion.identity;
         targetCanvas.transform.localRotation = Quaternion.Euler(90, 0, 0);//旋转
-        targetCanvas.transform.localScale = Vector3.one;//大小
+        //targetCanvas.transform.localScale = Vector3.one;//大小
+        float originalY = targetParent.localScale.y;
+        if (targetParent.localScale.x > targetParent.localScale.y)
+        {
+            targetCanvas.transform.localScale = new Vector3(targetParent.localScale.x + 3, targetParent.localScale.x + 3, targetParent.localScale.x + 3);//大小
+        }
+        else
+        {
+            targetCanvas.transform.localScale = new Vector3(targetParent.localScale.y + 3, targetParent.localScale.y + 3, targetParent.localScale.y + 3);
+        }
+        //float better = targetParent.localScale.x > targetParent.localScale.y ? targetParent.localScale.x : targetParent.localScale.y;
+        
 
         //如果 Canvas 是 Screen Space - Overlay，需要改为 World Space
         if (targetCanvas.renderMode == RenderMode.ScreenSpaceOverlay ||

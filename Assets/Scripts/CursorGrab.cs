@@ -8,11 +8,13 @@ public class CursorGrab : MonoBehaviour
     private MouseClick _mouseClick;
     private SelectableObject _pickUpObj;
     private SelectableObject hitImage;
+    private TempObjectMove _tempObjectMove;
     private TempObjectMove _pickUpManyObj;
 
     [SerializeField] private LayerMask _groundLayer;
 
     private bool allowStatImage = false;
+    private bool allowStartUseImage = false;
     private void Awake()
     {
 
@@ -49,6 +51,9 @@ public class CursorGrab : MonoBehaviour
                     {
                         GameObject parentObject = parentTransform.gameObject;
                         TempObjectMove teHitObject = parentObject.GetComponent<TempObjectMove>();
+                        _tempObjectMove = parentObject.GetComponent<TempObjectMove>();
+                        _tempObjectMove.EndUseImage();
+                        allowStartUseImage = true;
                         _pickUpManyObj = teHitObject;
                     }
                 }
@@ -64,6 +69,11 @@ public class CursorGrab : MonoBehaviour
             if (allowStatImage)
             {
                 hitImage.StartImage();
+                //hitParentImage.StartImage();
+            }
+            if (allowStartUseImage)
+            {
+                _tempObjectMove.StartUseImage();
             }
         }
 
@@ -71,7 +81,7 @@ public class CursorGrab : MonoBehaviour
         {
             if (Physics.Raycast(ray, out RaycastHit groundHit, 100, _groundLayer))
             {
-                _pickUpObj.SetTargetPos(groundHit.point + Vector3.up * 0.5f);
+                _pickUpObj.SetTargetPos(groundHit.point);
             }
         }
 
