@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class CursorGrab : MonoBehaviour
 {
@@ -15,6 +16,8 @@ public class CursorGrab : MonoBehaviour
 
     private bool allowStatImage = false;
     private bool allowStartUseImage = false;
+
+    //public UnityEvent ProhibitedRaycastTarget;
     private void Awake()
     {
 
@@ -75,6 +78,7 @@ public class CursorGrab : MonoBehaviour
             {
                 _tempObjectMove.StartUseImage();
             }
+            //ProhibitedRaycastTarget?.Invoke();
         }
 
         if (_pickUpObj != null)

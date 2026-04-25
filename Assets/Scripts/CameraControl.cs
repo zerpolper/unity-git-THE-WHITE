@@ -22,7 +22,7 @@ public class CameraControl : MonoBehaviour
     [SerializeField] private Camera mainCamera;
     [SerializeField] private float zoomSpeed = 50f;           // 滚轮缩放速度
     [SerializeField] private float minFOV = 20f;              // 最小视野（放大）
-    [SerializeField] private float maxFOV = 80f;               // 最大视野（缩小）
+    [SerializeField] private float maxFOV = 100f;               // 最大视野（缩小）
     [SerializeField] private float zoomSmoothTime = 0.2f;     // 缩放平滑时间
 
     [Header("视角中心设置")]

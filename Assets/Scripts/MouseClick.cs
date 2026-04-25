@@ -7,6 +7,7 @@ using Unity.VisualScripting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using static UnityEngine.GraphicsBuffer;
 
@@ -31,12 +32,13 @@ public class MouseClick : MonoBehaviour
     public bool isSelectMove = false; //是否进行选择移动（单选）
     public bool isSelectManyMove = false; //是否进行选择移动（多选）
     
+    private bool isClickUI = false; //是否再次点击UI
     public bool hasParentObj = false; //是否已经创建临时物体
     [SerializeField] private bool hasHitImage = false; //是否禁用图片UI
 
+    private float tempScaleDistance = 0f; //临时物体的缩放
     private GameObject ScenesObject; //场景父物体
     private GameObject tempParent; //临时物体
-    private float tempScaleDistance = 0f; //临时物体缩放
     private GameObject removeChoiceObject; //寄存多选移除的物体
     public GameObject cameraTargetObjrct; //摄像头注视物体
     //public GameObject targetClickObject; //获取点击物体
@@ -56,6 +58,8 @@ public class MouseClick : MonoBehaviour
 
     public UnityEvent<GameObject> UIGetAngle;
     public UnityEvent UIDestroyAngle;
+    //public UnityEvent allowRaycastTarget;
+    //public UnityEvent ProhibitedRaycastTarget;
     private void Start()
     {
 
@@ -78,12 +82,22 @@ public class MouseClick : MonoBehaviour
         //hastempParent = GameObject.Find("TempParent");
         if (Input.GetMouseButtonDown(0))
         {
+            if (!isClickUI)
+            {
+                if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                {
+                    Debug.Log("点击在UI上，已阻止");
+                    return;
+                }
+            }
+            
             HandleMouseInput();
         }
         if (Input.GetMouseButtonDown(1))
         {
             ClearSelection();
             DestroyTempParent(tempParent);
+            isClickUI = false;
 
             if (hasHitImage)
             {
@@ -101,6 +115,7 @@ public class MouseClick : MonoBehaviour
     /// </summary>
     private void HandleMouseInput()
     {
+        isClickUI = true;
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
         if (Physics.Raycast(ray, out RaycastHit hit))
         {
@@ -111,6 +126,7 @@ public class MouseClick : MonoBehaviour
             Debug.Log("点击的物体："+clickedObject.name);
             if (selectedObjects.Contains(clickedObject) && !isLeftShift && isSelectSingle)
             {
+                //allowRaycastTarget?.Invoke();
                 Debug.Log("再次选中");
 
                 isSelectMove = true;
@@ -131,6 +147,7 @@ public class MouseClick : MonoBehaviour
                 {
                     if (Input.GetKey(KeyCode.LeftShift))
                     {
+                        isClickUI = false;
                         isLeftShift = true;
                         isSelectSingle = false;
                         ToggleSelection(hitObject, clickedObject);
@@ -513,6 +530,7 @@ public class MouseClick : MonoBehaviour
     //        Destroy(obj.GetComponent(scriptType));
     //    }
     //}
+    
     /// <summary>
     /// 将 Canvas 设置为指定物体的子物体
     /// </summary>
@@ -570,10 +588,12 @@ public class MouseClick : MonoBehaviour
 
         // 移出子物体，设置父级为originalParent
         targetCanvas.transform.SetParent(originalParent);
-     
+        targetCanvas.transform.localPosition = Vector3.zero;
+        targetCanvas.transform.localRotation = Quaternion.identity;
+        targetCanvas.transform.localScale = Vector3.one;
         // 恢复原始的渲染模式
-        targetCanvas.renderMode = originalRenderMode;
-        targetCanvas.sortingOrder = originalSortingOrder;
+        //targetCanvas.renderMode = originalRenderMode;
+        //targetCanvas.sortingOrder = originalSortingOrder;
 
     }
 }

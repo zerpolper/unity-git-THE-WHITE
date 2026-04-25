@@ -4,8 +4,8 @@ using UnityEngine.UI;
 
 public class UIPanelController : MonoBehaviour
 {
-    public GameObject panelToControl_1;
-    public GameObject panelToControl_2; // 要控制的UI面板
+    public GameObject editButton;
+    public GameObject objectPanel; // 要控制的UI面板
     public GameObject Button1_Panel;
     public GameObject Button2_Panel;
     public GameObject Button3_Panel;
@@ -13,29 +13,29 @@ public class UIPanelController : MonoBehaviour
 
     public Button targetButton1;  // 要显示为按下状态的按钮
     // 显示面板1
-    public void ShowPanel_1()
+    public void ShoweditButton()
     {
-        panelToControl_1.SetActive(true);
+        editButton.SetActive(true);
     }
 
     // 隐藏面板1
-    public void HidePanel_1()
+    public void HideeditButton()
     {
-        panelToControl_1.SetActive(false);
+        editButton.SetActive(false);
     }
 
     // 显示面板2
-    public void ShowPanel_2()
+    public void ShowobjectPanel()
     {
-        panelToControl_2.SetActive(true);
+        objectPanel.SetActive(true);
         // 模拟按钮按下状态
         EventSystem.current.SetSelectedGameObject(targetButton1.gameObject);
     }
 
     // 隐藏面板2
-    public void HidePanel_2()
+    public void HideobjectPanel()
     {
-        panelToControl_2.SetActive(false);
+        objectPanel.SetActive(false);
     }
 
     // 显示面板b1
@@ -89,6 +89,6 @@ public class UIPanelController : MonoBehaviour
     // 切换显示/隐藏
     public void TogglePanel()
     {
-        panelToControl_2.SetActive(!panelToControl_2.activeSelf);
+        objectPanel.SetActive(!objectPanel.activeSelf);
     }
 }
