@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Net;
 using Unity.VisualScripting;
-using UnityEditor.SceneManagement;
+//using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -15,7 +15,8 @@ public class MouseClick : MonoBehaviour
 {
     private TempObjectMove _tempObjectMove;
     private AngleRotation _angleRotation;
-    //private SelectableObject _selectableObject;
+    private UIPanelController _panelController;
+    private SelectableObject UIHitDeleteObj;
 
     private HashSet<GameObject> selectedObjects = new HashSet<GameObject>();
 
@@ -26,6 +27,9 @@ public class MouseClick : MonoBehaviour
 
     [Header("移动镜头锁定:")]
     public bool selectMoveCameraLock = false; //选择物体移动镜头锁定
+
+    [Header("进入编辑页面")]
+    [SerializeField] private bool editButtonEnable = false;
 
     [Header("其他：")]
     public bool hasChildCount = false; //是否有子物体
@@ -41,7 +45,8 @@ public class MouseClick : MonoBehaviour
     private GameObject tempParent; //临时物体
     private GameObject removeChoiceObject; //寄存多选移除的物体
     public GameObject cameraTargetObjrct; //摄像头注视物体
-    //public GameObject targetClickObject; //获取点击物体
+    public GameObject UIToDeleteObj; //获取点击物体
+
 
     public Vector3 centerPosition;
 
@@ -60,6 +65,7 @@ public class MouseClick : MonoBehaviour
     public UnityEvent UIDestroyAngle;
     //public UnityEvent allowRaycastTarget;
     //public UnityEvent ProhibitedRaycastTarget;
+    public Button deleteButton;
     private void Start()
     {
 
@@ -75,39 +81,50 @@ public class MouseClick : MonoBehaviour
 
         originalParent = objectUI.transform;
         targetCanvas = originalParent.GetComponentInChildren<Canvas>();
+
+        //_panelController = GetComponent<UIPanelController>();
+        UIHitDeleteObj = FindObjectOfType<SelectableObject>();
+        if (deleteButton == null)
+        {
+            return;
+        }
+        deleteButton.interactable = false;
     }
     private void Update()
     {
-
-        //hastempParent = GameObject.Find("TempParent");
-        if (Input.GetMouseButtonDown(0))
+        if (editButtonEnable)
         {
-            if (!isClickUI)
+            if (Input.GetMouseButtonDown(0))
             {
-                if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                if (!isClickUI)
                 {
-                    Debug.Log("点击在UI上，已阻止");
-                    return;
+                    if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                    {
+                        Debug.Log("点击在UI上，已阻止");
+                        return;
+                    }
                 }
-            }
-            
-            HandleMouseInput();
-        }
-        if (Input.GetMouseButtonDown(1))
-        {
-            ClearSelection();
-            DestroyTempParent(tempParent);
-            isClickUI = false;
 
-            if (hasHitImage)
-            {
-                if (SelectableObject.currentActiveImage != null)
-                {
-                    SelectableObject.currentActiveImage.EndImage();
-                }
+                HandleMouseInput();
             }
-            hasHitImage = false;
+            if (Input.GetMouseButtonDown(1))
+            {
+                ClearSelection();
+                DestroyTempParent(tempParent);
+                isClickUI = false;
+
+                if (hasHitImage)
+                {
+                    if (SelectableObject.currentActiveImage != null)
+                    {
+                        SelectableObject.currentActiveImage.EndImage();
+                    }
+                }
+                hasHitImage = false;
+                deleteButton.interactable = false;
+            }
         }
+        
     }
 
     /// <summary>
@@ -223,17 +240,17 @@ public class MouseClick : MonoBehaviour
             tempParent.transform.position = centerPosition;
 
             // 2. 计算所有子物体到中心的最大距离
-            foreach (GameObject obj in selectedObjects)
-            {
-                float distance = Vector3.Distance(obj.transform.position, centerPosition);
-                if (distance > tempScaleDistance)
-                {
-                    tempScaleDistance = distance;
-                }
-                //tempScaleDistance = Mathf.Max(tempScaleDistance, distance);
-            }
-            Debug.Log(tempScaleDistance);
-            tempParent.transform.localScale = Vector3.one * (tempScaleDistance * 0.5f); // 直径 = 半径 * 2
+            //foreach (GameObject obj in selectedObjects)
+            //{
+            //    float distance = Vector3.Distance(obj.transform.position, centerPosition);
+            //    if (distance > tempScaleDistance)
+            //    {
+            //        tempScaleDistance = distance;
+            //    }
+            //    //tempScaleDistance = Mathf.Max(tempScaleDistance, distance);
+            //}
+            //Debug.Log(tempScaleDistance);
+            //tempParent.transform.localScale = Vector3.one * (tempScaleDistance * 0.5f); // 直径 = 半径 * 2
 
 
             if (GetComponent<TempObjectMove>() == null)
@@ -269,8 +286,13 @@ public class MouseClick : MonoBehaviour
     //启用子物体的AngleRotation
     private void allowChlidComponent(GameObject obj)
     {
+        if (obj == null) return;  // 添加物体空值检查
+
         AngleRotation childAngleRotation = obj.GetComponent<AngleRotation>();
-        childAngleRotation.enabled = true;
+        if (childAngleRotation != null)  // 添加组件空值检查
+        {
+            childAngleRotation.enabled = true;
+        }
     }
     //销毁临时父物体并恢复所有子物体
     private void DestroyTempParent(GameObject tempParent)
@@ -325,6 +347,9 @@ public class MouseClick : MonoBehaviour
     /// </summary>
     private void SelectSingle(SelectableObject hitObject, GameObject obj)
     {
+        //_panelController.getSelectObj(hitObject,obj);
+        deleteButton.interactable = true; //启用UI的删除物体按钮
+        UIgetSelectObj(hitObject, obj);//获取要删除物体
         if (hasParentObj)
         {
             DetachCanvasFromTarget();
@@ -450,7 +475,7 @@ public class MouseClick : MonoBehaviour
                 hasParentObj = false;
                 hasChildCount = false;
             }
-            UIDestroyAngle?.Invoke();
+            UIDestroyAngle?.Invoke(); //去掉旋转UI
         }
     }
 
@@ -558,13 +583,12 @@ public class MouseClick : MonoBehaviour
         float originalY = targetParent.localScale.y;
         if (targetParent.localScale.x > targetParent.localScale.y)
         {
-            targetCanvas.transform.localScale = new Vector3(targetParent.localScale.x + 3, targetParent.localScale.x + 3, targetParent.localScale.x + 3);//大小
+            targetCanvas.transform.localScale = new Vector3(targetParent.localScale.x + 6f, targetParent.localScale.x + 6f, targetParent.localScale.x);//大小
         }
         else
         {
-            targetCanvas.transform.localScale = new Vector3(targetParent.localScale.y + 3, targetParent.localScale.y + 3, targetParent.localScale.y + 3);
+            targetCanvas.transform.localScale = new Vector3(targetParent.localScale.y + 6f, targetParent.localScale.y + 6f, targetParent.localScale.y);
         }
-        //float better = targetParent.localScale.x > targetParent.localScale.y ? targetParent.localScale.x : targetParent.localScale.y;
         
 
         //如果 Canvas 是 Screen Space - Overlay，需要改为 World Space
@@ -595,5 +619,72 @@ public class MouseClick : MonoBehaviour
         //targetCanvas.renderMode = originalRenderMode;
         //targetCanvas.sortingOrder = originalSortingOrder;
 
+    }
+    public void UIgetSelectObj(SelectableObject hitObj, GameObject obj)
+    {
+        //UIHitDeleteObj = hitObj;
+        UIToDeleteObj = obj;
+    }
+    public void deleteSelectObj()
+    {
+        if (selectedObjects.Count == 1)
+        {
+            GameObject delectSelectObject = UIToDeleteObj;
+
+            //UIHitDeleteObj.ChangeSelectionStateCancel();
+            ClearSelection();
+            DestroyTempParent(tempParent);
+            isClickUI = false;
+
+            if (hasHitImage)
+            {
+                if (SelectableObject.currentActiveImage != null)
+                {
+                    SelectableObject.currentActiveImage.EndImage();
+                }
+            }
+            hasHitImage = false;
+            deleteButton.interactable = false;
+
+            Destroy(delectSelectObject);
+            Debug.Log($"删除物体：{delectSelectObject.name}");
+        }
+
+        if (selectedObjects.Count >= 2)
+        {
+            Debug.Log("多选删除");
+
+            // 直接销毁临时父物体及其所有子物体
+            if (tempParent != null)
+            {
+                // 清空选中集合
+                selectedObjects.Clear();
+
+                // 清理UI状态
+                ClearSelection();
+                UIDestroyAngle?.Invoke();
+                deleteButton.interactable = false;
+
+                // 直接销毁整个临时父物体（会自动销毁所有子物体）
+                Destroy(tempParent);
+                tempParent = null;
+
+                // 重置状态
+                hasParentObj = false;
+                hasChildCount = false;
+                isClickUI = false;
+                hasHitImage = false;
+            }
+        }
+    }
+
+    public void enableEditButton()
+    {
+        editButtonEnable = true;
+    }
+    
+    public void exitEditButton()
+    {
+        editButtonEnable = false;
     }
 }

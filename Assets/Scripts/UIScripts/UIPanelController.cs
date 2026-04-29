@@ -4,14 +4,22 @@ using UnityEngine.UI;
 
 public class UIPanelController : MonoBehaviour
 {
+    //private SelectableObject hitObject;
+
     public GameObject editButton;
     public GameObject objectPanel; // 要控制的UI面板
+    public GameObject deleteObj;
     public GameObject Button1_Panel;
     public GameObject Button2_Panel;
     public GameObject Button3_Panel;
     public GameObject Button4_Panel;
 
     public Button targetButton1;  // 要显示为按下状态的按钮
+
+    private void Start()
+    {
+        //hitObject = FindObjectOfType<SelectableObject>();
+    }
     // 显示面板1
     public void ShoweditButton()
     {
@@ -87,8 +95,21 @@ public class UIPanelController : MonoBehaviour
         Button4_Panel.SetActive(false);
     }
     // 切换显示/隐藏
-    public void TogglePanel()
-    {
-        objectPanel.SetActive(!objectPanel.activeSelf);
-    }
+    //public void TogglePanel()
+    //{
+    //    objectPanel.SetActive(!objectPanel.activeSelf);
+    //}
+
+    //public void getSelectObj(SelectableObject hitObj,GameObject obj)
+    //{
+    //    hitObject = hitObj;
+    //    deleteObj = obj;
+    //    Debug.Log("删除所选物体：" + obj.name);
+    //}
+    //public void deleteSelectObj()
+    //{
+    //    GameObject delectSelectObject = deleteObj;
+    //    Debug.Log("点击删除按钮删除物体：" + deleteObj.name);
+    //    hitObject.ChangeSelectionStateCancel();
+    //}
 }

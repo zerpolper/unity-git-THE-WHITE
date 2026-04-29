@@ -1,58 +1,46 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using UnityEngine.UIElements;
 
 public class CreateObjectOnClick : MonoBehaviour, IPointerClickHandler
 {
+    private GameObject ScenesObject; //场景父物体
     public GameObject prefabToCreate; // 要创建的预制体
-    public Transform spawnPoint; // 生成位置（可选，不设置则在固定位置生成）
-    public Vector3 spawnPosition = new Vector3(0, 0, 0); // 默认生成位置
-    public bool useCameraRaycast = false; // 是否使用射线检测放置物体
+
+    public LayerMask groundLayer;  // 指定地面所在的层
 
     private Camera mainCamera;
 
     void Start()
     {
         mainCamera = Camera.main;
+        ScenesObject = GameObject.Find("ScenesObject");
     }
 
-    // 当点击UI Image时调用
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (useCameraRaycast)
-        {
-            CreateObjectAtMousePosition();
-        }
-        else
-        {
-            CreateObjectAtFixedPosition();
-        }
+        SpawnObjectAboveTarget();
     }
 
-    // 在指定位置创建物体
-    void CreateObjectAtFixedPosition()
+    void SpawnObjectAboveTarget()
     {
-        Vector3 position = spawnPoint != null ? spawnPoint.position : spawnPosition;
-        Instantiate(prefabToCreate, position, Quaternion.identity);
-    }
-
-    // 使用射线检测在点击位置创建物体（3D场景）
-    void CreateObjectAtMousePosition()
-    {
-        Ray ray = mainCamera.ScreenPointToRay(Input.mousePosition);
+        // 从屏幕中心发射射线
+        Ray ray = mainCamera.ScreenPointToRay(new Vector3(Screen.width / 2, Screen.height / 2, 0));
         RaycastHit hit;
 
-        if (Physics.Raycast(ray, out hit))
+        GameObject newObj;
+
+        // 如果射线击中了目标物体
+        if (Physics.Raycast(ray, out hit, Mathf.Infinity, groundLayer))
         {
-            Instantiate(prefabToCreate, hit.point, Quaternion.identity);
+            newObj = Instantiate(prefabToCreate, hit.point, Quaternion.identity);
+            newObj.transform.SetParent(ScenesObject.transform, true);
         }
         else
         {
-            // 如果没有碰撞到任何物体，在固定距离处创建
-            Vector3 worldPosition = mainCamera.ScreenToWorldPoint(
-                new Vector3(Input.mousePosition.x, Input.mousePosition.y, 10f)
-            );
-            Instantiate(prefabToCreate, worldPosition, Quaternion.identity);
+            Debug.Log("超出范围！");
         }
+
     }
 }

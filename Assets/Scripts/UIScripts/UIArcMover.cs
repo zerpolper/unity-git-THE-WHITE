@@ -5,7 +5,7 @@ using UnityEngine.UI;
 public class UIArcMover : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHandler
 {
     private MouseClick _mouseClick;
-    private CursorGrab _cursorGrab;
+    //private CursorGrab _cursorGrab;
 
     [Header("UI组件")]
     [SerializeField] private Image targetImage;
@@ -40,7 +40,7 @@ public class UIArcMover : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDr
         //_mouseClick.allowRaycastTarget.AddListener(allowRaycast);
         //_mouseClick.ProhibitedRaycastTarget.AddListener(ProhibitedRaycast);
 
-        _cursorGrab = FindObjectOfType<CursorGrab>();
+        //_cursorGrab = FindObjectOfType<CursorGrab>();
         //_cursorGrab.ProhibitedRaycastTarget.AddListener(ProhibitedRaycast);
         if (targetImage == null)
             targetImage = GetComponent<Image>();
