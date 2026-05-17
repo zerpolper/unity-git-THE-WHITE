@@ -5,7 +5,6 @@ using UnityEngine.UI;
 public class UIArcMover : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHandler
 {
     private MouseClick _mouseClick;
-    //private CursorGrab _cursorGrab;
 
     [Header("UI组件")]
     [SerializeField] private Image targetImage;
@@ -20,7 +19,6 @@ public class UIArcMover : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDr
 
     [Tooltip("约束旋转的轴，通常是Y轴（垂直轴）")]
     public Vector3 constraintAxis = Vector3.up;
-    //private Quaternion initialRotation;
 
     [Tooltip("起始角度（度），0°为右方向")]
     public float startAngle = 180f;
@@ -37,11 +35,7 @@ public class UIArcMover : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDr
         _mouseClick = FindObjectOfType<MouseClick>();
         _mouseClick.UIGetAngle.AddListener(GetAngle);
         _mouseClick.UIDestroyAngle.AddListener(DestroyAngle);
-        //_mouseClick.allowRaycastTarget.AddListener(allowRaycast);
-        //_mouseClick.ProhibitedRaycastTarget.AddListener(ProhibitedRaycast);
 
-        //_cursorGrab = FindObjectOfType<CursorGrab>();
-        //_cursorGrab.ProhibitedRaycastTarget.AddListener(ProhibitedRaycast);
         if (targetImage == null)
             targetImage = GetComponent<Image>();
 
@@ -66,9 +60,6 @@ public class UIArcMover : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDr
             }
         }
 
-        //targetImage.raycastTarget = true;
-
-        //initialRotation = transform.rotation;
     }
     private void GetAngle(GameObject obj)
     {
@@ -84,16 +75,6 @@ public class UIArcMover : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDr
         _angleRotation = null;
     }
 
-    //private void allowRaycast()
-    //{
-    //    targetImage.raycastTarget = false;
-    //    Debug.Log("关掉raycastTarget");
-    //}
-
-    //private void ProhibitedRaycast()
-    //{
-    //    targetImage.raycastTarget = true;
-    //}
     void Update()
     {
         if (!isOnDrag)
@@ -170,6 +151,4 @@ public class UIArcMover : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDr
         );
         return localPoint;
     }
-
-
 }

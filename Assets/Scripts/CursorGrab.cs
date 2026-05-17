@@ -17,7 +17,6 @@ public class CursorGrab : MonoBehaviour
     private bool allowStatImage = false;
     private bool allowStartUseImage = false;
 
-    //public UnityEvent ProhibitedRaycastTarget;
     private void Awake()
     {
 
@@ -32,7 +31,6 @@ public class CursorGrab : MonoBehaviour
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
         if (Input.GetMouseButtonDown(0))
         {
-            //Debug.Log(_mouseClick.isSelectMove);
             if (_mouseClick.isSelectMove)
             {
                 if (Physics.Raycast(ray, out RaycastHit hit))
@@ -72,13 +70,11 @@ public class CursorGrab : MonoBehaviour
             if (allowStatImage)
             {
                 hitImage.StartImage();
-                //hitParentImage.StartImage();
             }
             if (allowStartUseImage)
             {
                 _tempObjectMove.StartUseImage();
             }
-            //ProhibitedRaycastTarget?.Invoke();
         }
 
         if (_pickUpObj != null)
@@ -93,7 +89,7 @@ public class CursorGrab : MonoBehaviour
         {
             if (Physics.Raycast(ray, out RaycastHit groundHit, 100, _groundLayer))
             {
-                _pickUpManyObj.SetTargetParentPos(groundHit.point + Vector3.up * 0.5f);
+                _pickUpManyObj.SetTargetParentPos(groundHit.point);
             }
         }
     }

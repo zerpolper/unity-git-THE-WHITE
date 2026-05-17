@@ -168,14 +168,14 @@ public class ArcSlider : MonoBehaviour, IDragHandler, IBeginDragHandler
         }
     }
 
-    // 公共方法：设置值并更新旋转
+    //设置值并更新旋转
     public void SetValue(float value)
     {
         slider.value = Mathf.Clamp01(value);
         UpdateHandlePositionAndRotation(slider.value);
     }
 
-    // 公共方法：获取当前角度
+    //获取当前角度
     public float GetCurrentAngle()
     {
         return Mathf.Lerp(startAngle, endAngle, slider.value);

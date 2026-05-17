@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Net;
 using Unity.VisualScripting;
-//using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -40,7 +39,7 @@ public class MouseClick : MonoBehaviour
     public bool hasParentObj = false; //是否已经创建临时物体
     [SerializeField] private bool hasHitImage = false; //是否禁用图片UI
 
-    private float tempScaleDistance = 0f; //临时物体的缩放
+    //private float tempScaleDistance = 0f; //临时物体的缩放
     private GameObject ScenesObject; //场景父物体
     private GameObject tempParent; //临时物体
     private GameObject removeChoiceObject; //寄存多选移除的物体
@@ -63,8 +62,7 @@ public class MouseClick : MonoBehaviour
 
     public UnityEvent<GameObject> UIGetAngle;
     public UnityEvent UIDestroyAngle;
-    //public UnityEvent allowRaycastTarget;
-    //public UnityEvent ProhibitedRaycastTarget;
+
     public Button deleteButton;
     private void Start()
     {
@@ -75,7 +73,7 @@ public class MouseClick : MonoBehaviour
         GameObject objectUI = GameObject.Find("objectUI");
         if (objectUI == null)
         {
-            //Debug.LogError("场景中没有找到名为 objectUI 的物体！");
+            Debug.LogError("场景中没有找到名为 objectUI 的物体！");
             return;
         }
 
@@ -143,7 +141,6 @@ public class MouseClick : MonoBehaviour
             Debug.Log("点击的物体："+clickedObject.name);
             if (selectedObjects.Contains(clickedObject) && !isLeftShift && isSelectSingle)
             {
-                //allowRaycastTarget?.Invoke();
                 Debug.Log("再次选中");
 
                 isSelectMove = true;
@@ -189,7 +186,6 @@ public class MouseClick : MonoBehaviour
         }
         foreach (GameObject go in selectedObjects)
         {
-            // 必须判空（Unity 必备）
             if (go != null)
             {
                 Debug.Log("数组元素" + go.name);
@@ -238,8 +234,8 @@ public class MouseClick : MonoBehaviour
             centerPosition /= selectedObjects.Count;
             Debug.Log("中点坐标: " + centerPosition);
             tempParent.transform.position = centerPosition;
-
-            // 2. 计算所有子物体到中心的最大距离
+            //版本二：
+            //计算所有子物体到中心的最大距离
             //foreach (GameObject obj in selectedObjects)
             //{
             //    float distance = Vector3.Distance(obj.transform.position, centerPosition);
@@ -257,7 +253,6 @@ public class MouseClick : MonoBehaviour
             {
                 _tempObjectMove = tempParent.AddComponent<TempObjectMove>();
                 _angleRotation = tempParent.AddComponent<AngleRotation>();
-                //_selectableObject = tempParent.AddComponent<SelectableObject>();
             }
         }
 
@@ -347,7 +342,6 @@ public class MouseClick : MonoBehaviour
     /// </summary>
     private void SelectSingle(SelectableObject hitObject, GameObject obj)
     {
-        //_panelController.getSelectObj(hitObject,obj);
         deleteButton.interactable = true; //启用UI的删除物体按钮
         UIgetSelectObj(hitObject, obj);//获取要删除物体
         if (hasParentObj)
@@ -365,7 +359,6 @@ public class MouseClick : MonoBehaviour
         isSelectSingle = true;
 
         AddUIRotate(obj);
-        //UIGetAngle?.Invoke(obj);
     }
 
     private void AddUIRotate(GameObject obj)
@@ -422,8 +415,7 @@ public class MouseClick : MonoBehaviour
     /// </summary>
     private void UpdateTempParent()
     {
-        // 如果只剩一个物体，需要先销毁 TempParent 并释放子物体
-        //if (selectedObjects.Count == 1 && hasParentObj && tempParent != null)
+        // 如果只剩一个物体，需要先销毁 TempParent 并释放子物体)
         if (selectedObjects.Count == 1)
         {
             // 先销毁 TempParent 并释放唯一的子物体
@@ -528,33 +520,6 @@ public class MouseClick : MonoBehaviour
     {
         hitObject.ChangeSelectionState();
     }
-
-    //private void ChangeComponent(GameObject obj)
-    //{
-    //    System.Type scriptType = System.Type.GetType(componentName);
-    //    if (scriptType != null && obj.GetComponent(scriptType) == null)
-    //    {
-    //        obj.AddComponent(scriptType);
-    //        //var temp = obj.GetComponent(scriptType);
-
-    //        //_parentChanger.enabled = true;
-    //        Debug.Log($"已为 {obj.name} 添加组件 {componentName}");
-    //    }
-    //    else
-    //    {
-    //        Debug.LogWarning("组件类型无效或已存在！");
-    //    }
-    //}
-
-    //private  void RemoveComponent(GameObject obj)
-    //{
-    //    System.Type scriptType = System.Type.GetType(componentName);
-    //    if (obj.GetComponent(scriptType) != null)
-    //    {
-    //        //_parentChanger.enabled = false;
-    //        Destroy(obj.GetComponent(scriptType));
-    //    }
-    //}
     
     /// <summary>
     /// 将 Canvas 设置为指定物体的子物体

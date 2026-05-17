@@ -35,5 +35,4 @@ public class AngleRotation : MonoBehaviour
     {
         targetAngle -= angle;
     }
-
 }

@@ -48,7 +48,6 @@ public class SelectableObject : MonoBehaviour
     public void StartImage()
     {
         if (_mover == null) return;
-        //Debug.Log("图片");
         // 如果有其他物体正在显示图片，先关闭它
         if (currentActiveImage != null && currentActiveImage != this)
         {
@@ -61,13 +60,11 @@ public class SelectableObject : MonoBehaviour
     public void EndImage()
     {
         if (_mover == null)
-        {
-            //Debug.LogError("hitImage is null!");
+        { 
             return;
         }
             
         _mover.enabled = false;
-        //Debug.Log("禁用图片"+_mover.enabled);
         // 如果当前关闭的是激活的物体，清空记录
         if (currentActiveImage == this)
         {

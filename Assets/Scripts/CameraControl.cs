@@ -10,7 +10,7 @@ public class CameraControl : MonoBehaviour
 {
     private MouseClick _mouseClick;
     private UIArcMover _arcMover;
-
+    private UIPanelController _panelController;
     public GameObject arcRotate;
 
     [Header("基础移动设置")]
@@ -30,13 +30,7 @@ public class CameraControl : MonoBehaviour
     [SerializeField] private float distanceFromCenter = 10f;  // 与中心点的距离
     [SerializeField] private LayerMask furnitureLayer;        // 家具图层
 
-    //[Header("墙体透明设置")]
-    //[SerializeField] private float transparencyAlpha = 0.3f;  // 墙体透明度
     [SerializeField] private float checkRadius = 3f;          // 检测半径
-    //[SerializeField] private LayerMask wallLayer;             // 墙体图层
-    //[SerializeField] private string wallTag = "wall";         // 墙体标签
-    //[SerializeField] private float fadeSpeed = 5f;            // 透明度变化速度
-    //[SerializeField] private float checkInterval = 0.2f;      // 检测间隔
 
     // 私有变量
     private float currentFOV;
@@ -48,19 +42,11 @@ public class CameraControl : MonoBehaviour
     private Transform currentFurniture;
     private Vector3 defaultCenterPosition;
 
-    // 透明墙体管理
-    //private Dictionary<GameObject, MaterialPropertyBlock> transparentWalls =
-    //    new Dictionary<GameObject, MaterialPropertyBlock>();
-    //private Dictionary<GameObject, Color> originalColors =
-    //    new Dictionary<GameObject, Color>();
-
-    // 检测计时器
-    //private float lastCheckTime = 0f;
-
     void Start()
     {
         GameObject mouseControl = GameObject.Find("MouseControl");
         _mouseClick = mouseControl.GetComponent<MouseClick>();
+        _panelController = mouseControl.GetComponent<UIPanelController>();
 
         _arcMover = arcRotate.GetComponent<UIArcMover>();//获取旋转UI的代码
         //TargetObject();
@@ -89,23 +75,21 @@ public class CameraControl : MonoBehaviour
 
     void Update()
     {
-        //arcRotate = _mouseClick.cameraTargetObjrct;
-        //TargetObject();
-        if (!_mouseClick.selectMoveCameraLock && !_arcMover.isOnDrag)
+
+        if (!_mouseClick.selectMoveCameraLock && !_arcMover.isOnDrag && !_panelController.startAIpanel)
         {
             HandleMouseRotation();
         }
-        HandleKeyboardMovement();
-        HandleZoom();
-        //HandleWallTransparency();
+
+        if (!_panelController.startAIpanel)
+        {
+            HandleKeyboardMovement();
+            HandleZoom();
+        }
+        
         UpdateCameraPosition();
     }
 
-    //private void TargetObject()
-    //{
-    //    _arcMover = arcRotate.GetComponent<UIArcMover>();//获取旋转UI的代码
-    //}
-    // 检测鼠标是否点击UI
     private bool IsPointerOverUI()
     {
         return UnityEngine.EventSystems.EventSystem.current != null &&
@@ -221,131 +205,6 @@ public class CameraControl : MonoBehaviour
         // 始终看向视角中心
         transform.LookAt(viewCenter.position);
     }
-
-    /// <summary>
-    /// 处理墙体透明度（带间隔检测，优化性能）
-    /// </summary>
-    //private void HandleWallTransparency()
-    //{
-    //    // 控制检测频率
-    //    if (Time.time - lastCheckTime < checkInterval)
-    //        return;
-
-    //    lastCheckTime = Time.time;
-
-    //    // 检测摄像机周围的墙体
-    //    Collider[] hitColliders = Physics.OverlapSphere(transform.position, checkRadius, wallLayer);
-
-    //    HashSet<GameObject> currentWalls = new HashSet<GameObject>();
-
-    //    foreach (var hit in hitColliders)
-    //    {
-    //        if (hit.CompareTag(wallTag))
-    //        {
-    //            GameObject wall = hit.gameObject;
-    //            currentWalls.Add(wall);
-
-    //            if (!transparentWalls.ContainsKey(wall))
-    //            {
-    //                SetWallTransparent(wall);
-    //            }
-    //        }
-    //    }
-
-    //    // 恢复不在检测范围内的墙体
-    //    List<GameObject> toRestore = new List<GameObject>();
-    //    foreach (var wall in transparentWalls.Keys)
-    //    {
-    //        if (!currentWalls.Contains(wall) && wall != null)
-    //        {
-    //            toRestore.Add(wall);
-    //        }
-    //    }
-
-    //    foreach (var wall in toRestore)
-    //    {
-    //        RestoreWallOpacity(wall);
-    //    }
-    //}
-
-    /// <summary>
-    /// 设置墙体透明
-    /// </summary>
-    //private void SetWallTransparent(GameObject wall)
-    //{
-    //    Renderer renderer = wall.GetComponent<Renderer>();
-    //    if (renderer == null) return;
-
-    //    // 保存原始颜色
-    //    if (!originalColors.ContainsKey(wall))
-    //    {
-    //        originalColors[wall] = renderer.material.color;
-    //    }
-
-    //    // 设置透明
-    //    MaterialPropertyBlock block = new MaterialPropertyBlock();
-    //    renderer.GetPropertyBlock(block);
-
-    //    Color transparentColor = originalColors[wall];
-    //    transparentColor.a = transparencyAlpha;
-    //    block.SetColor("_Color", transparentColor);
-
-    //    renderer.SetPropertyBlock(block);
-    //    transparentWalls[wall] = block;
-
-    //    // 设置渲染模式
-    //    SetMaterialMode(renderer.material, true);
-    //}
-
-    /// <summary>
-    /// 恢复墙体不透明
-    /// </summary>
-    //private void RestoreWallOpacity(GameObject wall)
-    //{
-    //    Renderer renderer = wall.GetComponent<Renderer>();
-    //    if (renderer == null || !originalColors.ContainsKey(wall)) return;
-
-    //    // 恢复原始颜色
-    //    MaterialPropertyBlock block = new MaterialPropertyBlock();
-    //    renderer.GetPropertyBlock(block);
-    //    block.SetColor("_Color", originalColors[wall]);
-    //    renderer.SetPropertyBlock(block);
-
-    //    transparentWalls.Remove(wall);
-    //    originalColors.Remove(wall);
-
-    //    // 恢复渲染模式
-    //    SetMaterialMode(renderer.material, false);
-    //}
-
-    /// <summary>
-    /// 设置材质渲染模式
-    /// </summary>
-    //private void SetMaterialMode(Material material, bool transparent)
-    //{
-    //    if (transparent)
-    //    {
-    //        material.SetFloat("_Mode", 3);
-    //        material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
-    //        material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-    //        material.SetInt("_ZWrite", 0);
-    //        material.DisableKeyword("_ALPHATEST_ON");
-    //        material.EnableKeyword("_ALPHABLEND_ON");
-    //        material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
-    //        material.renderQueue = 3000;
-    //    }
-    //    else
-    //    {
-    //        material.SetFloat("_Mode", 0);
-    //        material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.One);
-    //        material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.Zero);
-    //        material.SetInt("_ZWrite", 1);
-    //        material.DisableKeyword("_ALPHATEST_ON");
-    //        material.DisableKeyword("_ALPHABLEND_ON");
-    //        material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
-    //        material.renderQueue = -1;
-    //    }
-    //}
 
     // 可视化调试
     void OnDrawGizmosSelected()

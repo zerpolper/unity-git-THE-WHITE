@@ -3204,13 +3204,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2ace8b666dfc5345be32ffc98bfa57a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  panelToControl_1: {fileID: 1449602273}
-  panelToControl_2: {fileID: 1788265365}
+  editButton: {fileID: 0}
+  objectPanel: {fileID: 0}
+  deleteObj: {fileID: 0}
   Button1_Panel: {fileID: 855641813}
   Button2_Panel: {fileID: 1656431229}
   Button3_Panel: {fileID: 1025648070}
   Button4_Panel: {fileID: 253682134}
+  AIButtonPanel: {fileID: 0}
   targetButton1: {fileID: 122334476}
+  startAIpanel: 0
 --- !u!4 &1479582955
 Transform:
   m_ObjectHideFlags: 0
